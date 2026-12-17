@@ -1,0 +1,166 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --text: #f1f5f9;
+  --muted: #aabad0;
+  --sky: #38bdf8;
+  --amber: #f59e0b;
+  --line: #91b4d333;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; color: var(--text); background: radial-gradient(ellipse at 75% 0, #173957, transparent 53%), var(--bg); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+button, input, select { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled { opacity: .48; cursor: default; }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
+[hidden] { display: none !important; }
+p, h1, h2 { margin: 0; }
+.wrap { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 20px; border-bottom: 1px solid var(--line); }
+.brand { color: inherit; text-decoration: none; font-weight: 800; letter-spacing: .14em; }
+.brand span, .symbol { color: var(--sky); background: #38bdf81a; border: 1px solid #38bdf844; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; }
+.intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-block: 42px 32px; }
+.eyebrow { color: var(--sky); font-size: .73rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; }
+h1 { margin-block: 10px 12px; font-size: clamp(36px, 6vw, 64px); letter-spacing: -.055em; line-height: 1; }
+h2 { font-size: 1.05rem; line-height: 1.25; }
+.lead { max-width: 555px; color: var(--muted); }
+.subtle, .footnote { color: var(--muted); font-size: .85rem; }
+.demo-action { flex: 0 0 auto; }
+.demo-action p { margin-top: 8px; }
+.primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 10px 16px; color: #201505; background: var(--amber); border: 1px solid transparent; border-radius: 10px; font-weight: 750; transition: background .2s, transform .2s; }
+.primary:hover:enabled { background: #ffba43; transform: translateY(-1px); }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 335px); align-items: start; gap: 24px; }
+.glass { background: #142139; border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 20px 70px #060e2366; }
+@supports (backdrop-filter: blur(16px)) { .glass { background: #192942a6; backdrop-filter: blur(16px); } }
+.panel-head, .panel-foot { display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+.panel-head { border-bottom: 1px solid var(--line); }
+.symbol { flex: none; }
+.online { margin-left: auto; color: var(--sky); font-size: .8rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; }
+.tabs button, .quick button { min-height: 44px; padding: 7px 10px; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 10px; text-align: left; }
+.tabs [aria-selected="true"], .quick button:hover { color: var(--sky); background: #38bdf814; border-color: #38bdf844; }
+.panel { padding: 16px 20px; min-height: 315px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+label { display: grid; gap: 5px; font-size: .85rem; color: var(--muted); }
+input, select { width: 100%; min-width: 0; min-height: 44px; color: var(--text); background: #0d182b; border: 1px solid var(--line); border-radius: 10px; padding-inline: 10px; }
+.fleet { display: grid; gap: 8px; }
+.aircraft { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 8px 12px; min-height: 52px; border: 1px solid var(--line); border-radius: 10px; background: #0f172a88; color: var(--text); text-align: left; }
+.aircraft small { display: block; color: var(--muted); }
+.aircraft[aria-pressed="true"] { border-color: var(--sky); background: #16344a; }
+#eligibility { margin-top: 8px; }
+.panel-foot { justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); }
+#total, .aircraft strong { font-variant-numeric: tabular-nums; }
+#total { font-size: 1.35rem; }
+.certificate { padding: 20px; border: 1px solid #f59e0b66; border-radius: 14px; background: radial-gradient(ellipse at top right, #f59e0b21, transparent 65%), var(--bg); overflow-wrap: anywhere; }
+.certificate .eyebrow { color: #ffc568; }
+.cert-name { font-size: clamp(24px, 4vw, 44px); font-weight: 700; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.quick button { border-color: var(--line); }
+.bubble { padding: 16px; background: #0d182b; border: 1px solid var(--line); border-radius: 12px; }
+.owner h2 { margin: 0 0 10px; }
+.channel-label { margin-bottom: 12px; }
+.phone { padding: 10px; min-height: 385px; border: 1px solid #486683; border-radius: 28px; background: #0a1324; box-shadow: 0 16px 40px #03091680; }
+.phone-head { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+.phone-head small { margin-left: auto; color: var(--muted); }
+.signal { background: var(--sky); width: 8px; height: 8px; border-radius: 50%; }
+.inbox { padding: 12px 6px; }
+.envelope { border: 1px solid var(--line); background: #14253c; border-radius: 14px; padding: 12px; overflow-wrap: anywhere; }
+.envelope.delivered { border-color: #38bdf888; animation: arrive .24s ease-out; }
+.envelope h3 { margin: 3px 0 8px; font-size: 1rem; }
+.envelope dl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 5px 8px; margin: 0; font-size: .86rem; }
+.envelope dt { color: var(--muted); }
+.envelope dd { margin: 0; }
+.footnote { padding-block: 16px 28px; }
+@keyframes arrive { from { opacity: .3; transform: translateY(9px); } }
+@media (max-width: 840px) { .intro { flex-direction: column; align-items: start; } }
+@media (max-width: 670px) { .desk { grid-template-columns: 1fr; } .panel, .panel-head, .panel-foot { padding-inline: 12px; } .tabs { padding-inline: 8px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.trip-options { display: grid; gap: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.check input { width: 18px; min-height: 18px; accent-color: var(--sky); }
+.times { margin: 0; }
+.times [aria-pressed="true"] { border-color: var(--sky); color: var(--sky); background: #38bdf814; }
+.call, .secondary { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 10px; color: var(--sky); }
+.secondary { border: 1px solid var(--line); border-radius: 10px; background: #0d182b; }
+.insurance { margin: 0 0 12px; overflow-wrap: anywhere; }
+.envelope .secondary { margin: 8px 4px 0 0; }
+.envelope textarea { width: 100%; margin-top: 8px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.settings { margin-top: 24px; padding: 16px 20px; }
+.settings summary { min-height: 44px; cursor: pointer; font-weight: 750; padding-block: 10px; }
+.pricing-note { margin: 8px 0; padding: 12px; border-left: 3px solid var(--amber); color: #ffc568; background: #f59e0b12; }
+.settings .fields { margin-top: 12px; }
+.aircraft-settings { min-width: 0; margin: 16px 0; border: 1px solid var(--line); border-radius: 10px; }
+.settings .quick { margin-block: 12px 0; }
+.settings .quick .primary { color: #201505; background: var(--amber); }
+.price-heading { margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: clamp(1.25rem, 3vw, 1.65rem); line-height: 1.2; }
+.policy { padding: 8px 10px; border: 1px solid #38bdf844; border-radius: 10px; background: #38bdf814; overflow-wrap: anywhere; }
+.offer-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }
+@media (max-width: 500px) { .offer-row { grid-template-columns: 1fr; } }
+#occasion-greeting:empty { display: none; }
+.order-summary { display: grid; justify-content: stretch; }
+#client-details { min-width: 0; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
+#client-details legend { padding-inline: 5px; font-weight: 650; }
+#client-details .fields { align-items: end; margin-bottom: 4px; }
+#client-details .check input { flex: 0 0 18px; }
+#send { justify-self: start; }
+#send-hint:empty { display: none; }
+@media (max-width: 500px) { #client-details .fields { grid-template-columns: 1fr; } }
+.greeting-field { margin-bottom: 12px; }
+.greeting-field textarea { width: 100%; padding: 8px 10px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.cert-greeting { margin-block: 8px; white-space: pre-wrap; }
+.activation-form { display: grid; gap: 8px; margin-top: 12px; }
+.activation-form h3 { margin: 0; }
+.activation-form .primary { justify-self: start; }
+
+#client-details { margin: 16px 24px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+#client-details .check { margin-block: 12px; }
+#agreement { width: min(620px, calc(100% - 40px)); color: #F1F5F9; padding: 24px; }
+#agreement::backdrop { background: #0F172ACC; }
+.aircraft-settings > button + button { margin-inline-start: 8px; }
+
+#settings-status.saved { padding: 12px 16px; border: 1px solid #34D399; border-radius: 10px; background: #064E3B; color: #D1FAE5; font-weight: 700; }
+.text-link { min-height: 44px; color: var(--sky, #38BDF8); text-decoration: underline; text-align: left; background: transparent; }
+.passenger-summary { display: flex; justify-content: space-between; font-weight: 700; }
+#chat-contacts { margin-block: 12px; }
+
+.route-row { padding-block: 14px; border-bottom: 1px solid var(--line); }
+.route-prices, .route-row > label:first-child { grid-column: 1 / -1; }
+.route-row textarea, .route-select { width: 100%; font: inherit; color: var(--text); background: #0d182b; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.route-row textarea { resize: vertical; min-height: 72px; field-sizing: content; }
+.route-select { position: relative; display: block; padding-right: 32px; min-height: 44px; }
+.route-select::after { content: '⌄'; position: absolute; right: 12px; top: 9px; pointer-events: none; }
+.route-select select { position: absolute; inset: 0; height: 100%; opacity: 0; }
+.route-select:focus-within { outline: 2px solid var(--sky); }
+.route-title, button, .route-row label, .aircraft-settings legend, .envelope dd { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+#custom-time { display: grid; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  #custom-time:not([hidden]), #cert-hint:not([hidden]) { animation: reveal-time .24s ease-out; }
+  @keyframes reveal-time { from { opacity: 0; transform: translateY(-6px); } }
+}
+@media (max-width: 520px) { .route-row, .route-prices, #certificate > .fields { grid-template-columns: minmax(0, 1fr); } }
+
+.occasion-group { display: grid; align-content: start; gap: 8px; min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .other-reason:not([hidden]) { animation: reveal-time .24s ease-out; }
+}
+.faq { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; }
+.faq summary { cursor: pointer; padding: 13px 15px; line-height: 1.4; }
+.faq > summary { display: flex; justify-content: space-between; color: var(--sky); font-weight: 700; }
+.faq[open] > summary span { transform: rotate(180deg); }
+.faq details { border-top: 1px solid var(--line); font-size: .92rem; }
+.faq details[open] { background: #38bdf809; }
+.faq details[open] summary { color: var(--sky); }
+.faq p { margin: 0 15px 14px; line-height: 1.55; }
+#chat textarea { resize: vertical; }
+
+.envelope dd.price-note { grid-column: 1 / -1; text-align: left; margin: 0 0 8px; }
+
+#attachment-name, #club, .settings label, .settings .subtle { overflow-wrap: anywhere; }
+.activation-form, .order-summary { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 520px) {
+  .desk, .settings .fields { grid-template-columns: minmax(0, 1fr); }
+  .settings textarea { width: 100%; min-width: 0; }
+  .settings button { max-width: 100%; }
+  .aircraft-settings > button + button { margin: 6px 0 0; }
+  #client-details { margin-inline: 12px; }
+}

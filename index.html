@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Интерактивный стенд встраиваемого помощника для аэроклубов и воздухоплавательных клубов.">
+  <title>Цифровой Авиа-Диспетчер — интерактивное демо</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="club-config.js"></script>
+  <script defer src="club-settings.js"></script><script defer src="certificates.js"></script><script defer src="dispatcher.js"></script>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="./"><span aria-hidden="true">↗</span> AVIATOURS</a>
+    <span class="subtle">Демо для владельцев клубов</span>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Встраиваемый виджет для аэроклубов</p>
+        <h1>Цифровой<br>Авиа-Диспетчер</h1>
+        <p class="lead">Подбирает борт, считает стоимость и собирает заявку прямо на сайте клуба. Владелец получает готовую карточку в мессенджере.</p>
+      </div>
+      <div class="demo-action">
+        <button id="autoplay" class="primary">Запустить демо-заявку (Автопоказ) <span aria-hidden="true">▶</span></button>
+        <p id="demo-stage" class="subtle" role="status">5 секунд от подбора до доставки</p>
+      </div>
+    </section>
+    <div class="desk">
+      <section class="widget glass" aria-labelledby="widget-title">
+        <header class="panel-head"><div class="symbol" aria-hidden="true">↗</div><div><h2 id="widget-title">Цифровой Авиа-Диспетчер</h2><p id="club" class="subtle"></p></div><span class="online">Демо</span></header>
+        <div id="widget-controls">
+            <fieldset id="client-details">
+              <legend>Контактные данные заказчика</legend>
+              <div class="fields">
+                <label>Ваше имя<input id="client-name" type="text" autocomplete="name" required></label>
+                <label>Телефон или мессенджер для связи (MAX, WhatsApp, Telegram)<input id="client-contact" type="text" required></label>
+              </div>
+              <label class="check"><input id="client-consent" type="checkbox" required> Я согласен(а) на обработку персональных данных</label>
+              <button type="button" class="text-link" data-open-agreement>Политика конфиденциальности и пользовательское соглашение (152-ФЗ)</button>
+            </fieldset>
+          <div class="tabs" role="tablist" aria-label="Режим диспетчера">
+            <button type="button" id="tab-flight" role="tab" aria-selected="true" aria-controls="flight">Подбор борта</button>
+            <button type="button" id="tab-certificate" role="tab" aria-selected="false" aria-controls="certificate" tabindex="-1">Конструктор и активация сертификата</button>
+            <button type="button" id="tab-chat" role="tab" aria-selected="false" aria-controls="chat" tabindex="-1">Чат-диспетчер</button>
+          </div>
+          <div id="flight" role="tabpanel" aria-labelledby="tab-flight" class="panel">
+            <div class="fields">
+              <label>Кол-во пассажиров взрослых<input id="people" type="number" min="1" max="100" step="1" value="1" required></label>
+            </div>
+            <div class="trip-options">
+              <div class="quick"><label class="check"><input name="child-mode" type="radio" checked> Без детей</label><label class="check"><input name="child-mode" id="has-children" type="radio"> С детьми</label></div>
+              <div id="children-options" hidden>
+                <div class="fields">
+                  <label>Кол-во детей<select id="children-count"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4+">4 и более</option></select></label>
+                  <label id="many-children" hidden>Точное количество<input id="children-exact" type="number" min="4" max="100" step="1" value="4"></label>
+                </div>
+                <div class="fields" id="ages"></div>
+                <p class="subtle">Укажите возраст в полных годах.</p>
+              </div>
+              <p id="child-policy" class="policy" hidden></p>
+              <div class="policy passenger-summary">Пассажиров всего <output id="passenger-total" for="people children-count children-exact has-children">1</output></div>
+              <h3 class="price-heading">Расчёт стоимости полёта</h3>
+              <label>Маршрут полёта<select id="flight-route"></select></label>
+              <p id="route-time" class="subtle"></p>
+              <div id="custom-time" hidden>
+                <p class="policy custom-hint"></p>
+              <div class="quick times" aria-label="Длительность полёта">
+                <button type="button" data-minutes="15">15 мин</button>
+                <button type="button" data-minutes="30">30 мин</button>
+                <button type="button" data-minutes="60">60 мин</button>
+              </div>
+              <label>Своё время (мин)<input id="duration" type="number" min="1" step="1" value="30" required></label>
+              </div>
+              <label id="flight-offer">Особый повод<select id="flight-occasion"></select></label>
+              <label class="other-reason" id="flight-custom-field" hidden>Укажите ваш повод<input id="flight-custom" maxlength="120" placeholder="Юбилей, выпускной, годовщина..."></label>
+              <p id="discount-hint" class="subtle" role="status"></p>
+            </div>
+            <div id="fleet" class="fleet" role="group" aria-label="Выбор борта"></div>
+            <p id="eligibility" class="subtle" role="status"></p>
+          </div>
+          <div id="certificate" role="tabpanel" aria-labelledby="tab-certificate" class="panel" hidden>
+            <div class="fields">
+              <label>Имя получателя<input id="recipient" maxlength="60" placeholder="Например, Анна"></label>
+              <div class="occasion-group"><label>Особый повод<select id="occasion"></select></label>
+              <label class="other-reason" id="custom-occasion-field" hidden>Укажите ваш повод<input id="custom-occasion" maxlength="120" placeholder="Юбилей, выпускной, годовщина..."></label></div>
+            </div>
+            <div class="fields">
+  <label>Борт / тип полёта<select id="cert-aircraft"></select></label>
+  <label>Маршрут полёта<select id="cert-route"></select></label>
+  <label>Пассажиров всего<input id="cert-people" type="number" min="1" step="1" value="1" required></label>
+  <label>Длительность, мин<input id="cert-duration" type="number" min="1" step="1" value="30" required></label>
+</div>
+<p class="subtle" id="cert-capacity"></p>
+<p id="cert-hint" class="policy custom-hint" hidden></p>
+<button type="button" id="demo-certificate" class="secondary">Заполнить демо-сертификат</button>
+<label class="greeting-field">Текст поздравления<textarea id="cert-message" rows="3" maxlength="500"></textarea></label>
+<div class="certificate">
+              <p class="eyebrow">Подарочный сертификат · Предпросмотр</p>
+              <p class="cert-name" id="cert-name"></p>
+              <p id="cert-flight"></p>
+              <p id="cert-occasion" class="subtle"></p>
+<p id="cert-greeting" class="cert-greeting"></p>
+<p id="cert-reference" class="subtle"></p>
+<p id="cert-price"></p>
+            </div>
+<form id="activation-form" class="activation-form">
+  <h3>Активация сертификата</h3>
+  <label>Имя владельца сертификата (по желанию)<input name="holder" autocomplete="name"></label>
+  <label>Телефон, ник или Email для подтверждения<input name="holderContact" required></label>
+  <label class="check"><input name="holderConsent" type="checkbox" required> Я согласен(а) на обработку персональных данных (152-ФЗ)</label>
+  <button type="button" class="text-link" data-open-agreement>Политика конфиденциальности</button>
+  <label>Номер сертификата №<input name="reference" type="text" placeholder="552244" required maxlength="80"></label>
+  <label>Желаемая дата полёта (по желанию)<input name="preferredDate" type="date"></label>
+  <label>Фото сертификата (по желанию — оригинал потребуется на аэродроме)<input name="attachment" type="file" accept="image/*,application/pdf"></label>
+  <p id="attachment-name" class="subtle" role="status"></p>
+  <p class="policy" id="activation-price"></p>
+  <label>Канал связи для подтверждения<select name="channel" required><option>MAX</option><option>WhatsApp</option><option>Telegram</option><option>Email</option></select></label>
+  <button class="primary" type="submit">Активировать сертификат</button>
+  <p class="subtle final-note"></p>
+</form>
+          </div>
+          <div id="chat" role="tabpanel" aria-labelledby="tab-chat" class="panel" hidden>
+            <details class="faq">
+              <summary>Частые вопросы о полёте <span aria-hidden="true">▾</span></summary>
+              <div id="faq-list"></div>
+            </details>
+            <label class="greeting-field">Задать свой вопрос оператору
+              <textarea id="operator-question" rows="3" maxlength="1000" placeholder="Напишите, что хотите уточнить"></textarea>
+            </label>
+            <p class="subtle">Отправьте вопрос отдельно или продолжите подбор. Мы добавим вопрос к вашей заявке.</p>
+            <div id="chat-contacts" class="quick" hidden></div>
+
+          </div>
+          <div id="order-summary" class="panel-foot order-summary">
+            <div><p class="subtle">Итоговая стоимость полёта</p><strong id="total">—</strong></div>
+
+            <button id="send" class="primary" disabled>Отправить демо-заявку <span aria-hidden="true">↗</span></button>
+            <p class="subtle final-note"></p>
+            <p id="request-status" role="status"></p>
+            <button type="button" id="edit-request" class="secondary" hidden>✎ Редактировать заявку</button>
+            <p id="send-hint" class="subtle"></p>
+          </div>
+        </div>
+      </section>
+      <aside class="owner" aria-labelledby="owner-title">
+        <h2 id="owner-title">Экран телефона владельца клуба</h2>
+        <label class="channel-label">Канал доставки<select id="channels"></select></label>
+        <a id="call" class="call"></a><p id="insurance" class="subtle insurance"></p><div class="phone">
+          <div class="phone-head"><span class="signal" aria-hidden="true"></span><strong id="channel-name"></strong><small>Симуляция</small></div>
+          <div id="inbox" class="inbox" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+    <details class="settings glass">
+      <summary>Панель руководителя (Настройки клуба)</summary>
+      <form id="settings">
+        <p class="pricing-note">В демоверсии загружены примерные тарифы. Вы полностью управляете ценообразованием: задавайте свои ставки и скидки под экономику вашего клуба.</p>
+        <p class="subtle">Между 15, 30 и 60 минутами цена меняется линейно. До 15 и свыше 60 минут действует поминутная ставка ближайшего тарифа. Скидка по поводу применяется к цене после скидки за длительность.</p>
+        <div id="club-fields" class="fields"></div>
+        <div id="contact-fields" class="fields"></div>
+        <p class="subtle">Для MAX, WhatsApp, ВКонтакте и Telegram можно указать телефон, ник (@username), ID или прямую ссылку. Для Email введите адрес почты. Отправка подтверждается в приложении выбранного канала.</p>
+        <div id="fleet-settings"></div><button id="add-aircraft" type="button" class="secondary">Добавить борт</button>
+        <fieldset class="aircraft-settings"><legend>Маршруты полётов</legend>
+          <p class="subtle">Укажите цены до скидок.</p><div id="route-settings"></div>
+          <button type="button" id="add-route" class="secondary">Добавить маршрут</button>
+          <p class="policy subtle">Пункт «Индивидуальный маршрут» доступен клиенту автоматически — его стоимость рассчитывается по базовым тарифам выбранного воздушного судна и времени полёта</p>
+        </fieldset>
+        <fieldset class="aircraft-settings">
+          <legend>Скидки по особым поводам</legend>
+          <label class="check"><input id="show-occasion-discounts" type="checkbox"> Применять скидки по поводам в подборе и сертификатах</label>
+          <p class="subtle">При снятой галочке повод сохраняется в заявке и на сертификате. Скидка по поводу не применяется. Скидки за длительность настраиваются отдельно.</p>
+          <div id="occasion-settings"></div>
+          <div id="other-occasion-settings" class="fields"></div>
+          <button id="add-occasion" class="secondary" type="button">Добавить повод</button>
+        </fieldset>
+        <div class="quick"><button class="primary" type="submit">Сохранить настройки</button>
+          <button type="button" id="discard" class="secondary">Отменить правки</button>
+          <button type="button" id="restore" class="secondary">Вернуть как было до сохранения</button>
+        </div>
+        <p class="subtle">«Отменить правки» сбрасывает текущие изменения. «Вернуть как было до сохранения» восстанавливает предыдущие сохранённые настройки</p>
+        <p id="settings-status" class="subtle" role="status"></p>
+      </form>
+    </details>
+    <p class="footnote">Демо-телефон показывает симуляцию. Для реального обращения настройте контакт и откройте подготовленную заявку в выбранном канале.</p>
+    <form id="aircraft-editor" hidden></form>
+    <dialog id="agreement" class="glass" aria-labelledby="agreement-title">
+      <h2 id="agreement-title">Согласие на обработку персональных данных</h2>
+      <p id="agreement-consent"></p>
+      <h3>Условия расчёта</h3>
+      <p>Расчёт носит справочный характер. Итоговую стоимость, допуск и дату полёта подтверждает клуб.</p>
+      <form method="dialog"><button class="secondary">Закрыть</button></form>
+    </dialog>
+    <noscript>Для работы интерактивного стенда включите JavaScript.</noscript>
+  </main>
+</body>
+</html>
+
+
+
+
+
