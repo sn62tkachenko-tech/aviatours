@@ -148,7 +148,7 @@
       </section>
       <aside class="owner" aria-labelledby="owner-title">
         <h2 id="owner-title">Экран телефона владельца клуба</h2>
-        <label class="channel-label">Канал доставки<select id="channels"><option value="simulation">Симуляция (тестовый показ на экране)</option></select></label>
+        <label class="channel-label">Канал доставки<select id="channels"><option value="simulation">Симуляция (демо-показ на экране)</option></select></label>
         <a id="call" class="call"></a><p id="insurance" class="subtle insurance"></p><div class="phone">
           <div class="phone-head"><span class="signal" aria-hidden="true"></span><strong id="channel-name"></strong><small>Предпросмотр</small></div>
           <div id="inbox" class="inbox" aria-live="polite"></div>
@@ -162,7 +162,7 @@
         <p class="subtle">Между 15, 30 и 60 минутами цена меняется линейно. До 15 и свыше 60 минут действует поминутная ставка ближайшего тарифа. Скидка по поводу применяется к цене после скидки за длительность.</p>
         <div id="club-fields" class="fields"></div>
         <label>Канал доставки заявок<select id="delivery"></select></label>
-        <p class="subtle">«Симуляция» нужна только для проверки: заявка появится в демо-телефоне на этой странице. Чтобы получать реальные заявки клиентов прямо в свой телефон, выберите Telegram, WhatsApp, ВКонтакте, MAX или Email и укажите ваш контакт ниже.</p>
+        <p class="subtle">«Симуляция» нужна только для демонстрации на этом экране. Чтобы получать реальные заявки клиентов прямо в ваш телефон, выберите выше Telegram, WhatsApp, ВКонтакте, MAX или Email и впишите ваш контакт.</p>
         <div id="contact-fields" class="fields"></div>
         <p class="subtle">PIN не входит в ссылку. Вход через ?admin=1 доступен без PIN.</p>
         <div id="fleet-settings"></div><button id="add-aircraft" type="button" class="secondary">Добавить борт</button>
@@ -189,21 +189,26 @@
       <section id="connect">
         <h2>Подключение виджета (ссылка и коды для сайта)</h2>
         <p id="connect-status" class="policy subtle"></p>
-        <label>Прямая ссылка для Telegram, ВК, WhatsApp и Авито<textarea readonly id="direct-code"></textarea></label>
+        <label>Прямая ссылка для Telegram, ВК, WhatsApp и Авито<textarea rows="2" readonly id="direct-code"></textarea></label>
         <button class="secondary" data-copy="direct-code">Скопировать ссылку</button>
-        <p class="subtle">Как подключить (1 минута, сайт не нужен): Нажмите «Скопировать ссылку» и вставьте её в закреплённый пост Telegram, в описание группы ВКонтакте, в автоответ WhatsApp или в объявление на Авито.</p>
-        <label>Плавающая кнопка в угол сайта<textarea readonly id="button-code"></textarea></label>
+        <p class="subtle">Как использовать (за 1 минуту, сайт не нужен): Нажмите «Скопировать ссылку» и вставьте её в закреплённый пост вашего Telegram-канала, в описание группы ВКонтакте или в объявление на Авито.</p>
+        <label>Плавающая кнопка в угол сайта<textarea rows="2" readonly id="button-code"></textarea></label>
         <button class="secondary" data-copy="button-code">Скопировать код кнопки</button>
-        <p class="subtle">Как подключить (без переделки сайта): Скопируйте эту строчку и вставьте в настройки сайта (раздел «HTML-код в head/body», туда же, куда ставят Яндекс.Метрику). В правом нижнем углу сайта появится аккуратная кнопка расчёта полёта.</p>
-        <label>Встраивание блоком внутрь страницы<textarea readonly id="frame-code"></textarea></label>
+        <p class="subtle">Как использовать (без переделки сайта): Нажмите «Скопировать код кнопки» и вставьте эту строчку в настройки вашего сайта (в раздел «HTML-код в head или body», туда же, куда ставят Яндекс.Метрику). В правом нижнем углу сайта появится кнопка расчёта полёта.</p>
+        <label>Встраивание блоком внутрь страницы<textarea rows="2" readonly id="frame-code"></textarea></label>
         <button class="secondary" data-copy="frame-code">Скопировать HTML-код</button>
-        <p class="subtle">Как подключить: Скопируйте код и вставьте его в нужное место страницы (например, через блок «HTML-код» в Tilda или WordPress), чтобы калькулятор открывался прямо внутри раздела.</p>
+        <p class="subtle">Как использовать: Нажмите «Скопировать HTML-код» и вставьте его в нужное место страницы (через блок «HTML-код» в Tilda или WordPress), чтобы калькулятор открывался прямо внутри раздела.</p>
       </section>
     </details>
     <dialog id="login-dialog" class="glass">
       <form id="pin-form"><label>PIN-код клуба<input id="pin-entry" type="password" inputmode="numeric" required autofocus maxlength="12"></label>
       <p id="pin-error" role="alert"></p><button class="primary">Войти</button>
       <button type="button" class="secondary" id="cancel-login">Отмена</button></form>
+    </dialog>
+    <dialog id="demo-confirmation" class="glass" aria-labelledby="demo-title">
+      <h2 id="demo-title">Заявка сформирована ✓</h2>
+      <p>Это демонстрация. Заявка не отправлена диспетчеру.</p>
+      <form method="dialog"><button class="secondary">Понятно</button></form>
     </dialog>
     <dialog id="delivery-dialog" class="glass">
       <p role="status" id="delivery-status"></p><textarea id="delivery-text" readonly rows="7" aria-label="Текст заявки"></textarea>

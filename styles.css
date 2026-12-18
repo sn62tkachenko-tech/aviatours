@@ -176,3 +176,6 @@ dialog.glass { width: min(440px, 94vw); color: var(--text); background: #142139;
 dialog::backdrop { background: #030916bb; }
 #delivery-dialog .secondary { display: inline-block; margin-top: 10px; }
 #pin-error { color: #ffbc92; }
+
+#demo-confirmation { background: #064e3b; border: 1px solid #34d399; color: #d1fae5; }
+#demo-confirmation p { margin-block: 12px 18px; }

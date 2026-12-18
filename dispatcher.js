@@ -224,7 +224,7 @@ const simulation = { id: 'simulation', name: 'Симуляция', recipient: ''
 function destination() {
   if (autoplay.disabled) return simulation;
   const selected = config.contacts.find(c => c.id === channels.value);
-  return selected || (clubApp.admin ? simulation : config.contacts.find(c => channelLink(c)));
+  return selected || (clubApp.admin ? simulation : null);
 }
 
 function channelLink(channel, text = '') {
@@ -271,6 +271,20 @@ function messageText(card) {
 async function openChannel(channel, card) {
   const text = messageText(card);
   const link = channelLink(channel, text);
+  if (!link) {
+    byId('demo-confirmation').showModal();
+    return;
+  }
+  if (link.includes('?text=') && ['telegram', 'whatsapp'].includes(channel.id)) {
+    const direct = element('a', '');
+    direct.href = link;
+    direct.target = '_blank';
+    direct.rel = 'noopener noreferrer';
+    document.body.append(direct);
+    direct.click();
+    direct.remove();
+    return;
+  }
   const dialog = byId('delivery-dialog');
   const status = byId('delivery-status');
   const target = byId('delivery-link');
@@ -280,13 +294,13 @@ async function openChannel(channel, card) {
   target.href = link || '';
   target.referrerPolicy = 'no-referrer';
   target.textContent = link ? 'Открыть ' + channel.name : '';
-  if (link && (channel.id === 'email' || link.includes('?text=') && ['telegram','whatsapp'].includes(channel.id))) {
+  if (channel.id === 'email') {
     status.textContent = 'Подтвердите отправку в приложении. Если оно не открылось, воспользуйтесь ссылкой ниже.';
     dialog.showModal();
     target.click();
     return;
   }
-  status.textContent = link ? 'Скопируйте заявку и вставьте её в чат диспетчера.' : 'Канал доставки не настроен. Скопируйте заявку и свяжитесь с клубом по телефону ' + config.phone;
+  status.textContent = 'Скопируйте заявку и вставьте её в чат диспетчера.';
   dialog.showModal();
   try {
     await navigator.clipboard.writeText(text);

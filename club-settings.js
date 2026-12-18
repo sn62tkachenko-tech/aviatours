@@ -93,7 +93,7 @@ function initSettings(current, onUpdate) {
     souvenir: settingsField(clubFields, 'Посвящение / сувенир после полёта', config.souvenir, { multiline: true })
   };
   fields.delivery = document.getElementById('delivery');
-  fields.delivery.add(new Option('Симуляция (тестовый показ на экране)', 'simulation'));
+  fields.delivery.add(new Option('Симуляция (демо-показ на экране)', 'simulation'));
   for (const c of config.contacts) fields.delivery.add(new Option(c.name, c.id));
   fields.delivery.value = config.delivery;
   const contactInputs = new Map();
