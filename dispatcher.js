@@ -220,26 +220,86 @@ function renderChildren() {
   edit();
 }
 
+const simulation = { id: 'simulation', name: 'Симуляция', recipient: '' };
+function destination() {
+  if (autoplay.disabled) return simulation;
+  const selected = config.contacts.find(c => c.id === channels.value);
+  return selected || (clubApp.admin ? simulation : config.contacts.find(c => channelLink(c)));
+}
+
 function channelLink(channel, text = '') {
+  if (!channel) return;
   const contact = channel.recipient.trim();
   const encoded = encodeURIComponent(text);
-  let link;
+  const suffix = text ? '?text=' + encoded : '';
+  const phone = value => /^[+\d ().-]+$/.test(value) ? value.replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7').replace(/^9(?=\d{9}$)/, '79') : '';
   const handle = contact.replace(/^@/, '');
-  if (/^https?:\/\//i.test(contact)) link = contact;
-  else if (channel.id === 'email' && /^[^\s@]+@[^\s@]+$/.test(contact)) link = 'mailto:' + encodeURIComponent(contact) + (text ? '?subject=' + encodeURIComponent('Заявка на полёт') + '&body=' + encoded : '');
-  else if (channel.id === 'whatsapp' && /^\+?[\d ().-]+$/.test(contact) && /\d/.test(contact)) {
-    const digits = contact.replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7').replace(/^9(?=\d{9}$)/, '79');
-    link = 'https://wa.me/' + digits + '?text=' + encoded;
-  } else if (channel.id === 'telegram' && /^[a-zA-Z][a-zA-Z0-9_]{3,}$/.test(handle)) link = 'https://t.me/' + handle + (text ? '?text=' + encoded : '');
-  else if (channel.id === 'vk' && /^[a-zA-Z][a-zA-Z0-9_.]+$/.test(handle)) link = 'https://vk.com/' + handle;
-  else if (channel.id === 'vk' && /^\d+$/.test(handle)) link = 'https://vk.com/id' + handle;
+  switch (channel.id) {
+    case 'email':
+      if (/^[^\s@?#&]+@[a-z0-9.-]+\.[a-z]+$/i.test(contact))
+        return 'mailto:' + contact + (text ? '?subject=' + encodeURIComponent('Новая заявка на полёт') + '&body=' + encoded : '');
+      break;
+    case 'whatsapp': {
+      const digits = phone(contact.replace(/^(?:https?:\/\/)?wa\.me\//i, '').split('?')[0]);
+      if (/^\d{7,15}$/.test(digits)) return 'https://wa.me/' + digits + suffix;
+      break;
+    }
+    case 'telegram': {
+      const user = handle.replace(/^(?:https?:\/\/)?(?:www\.)?t\.me\//i, '').split(/[/?#]/)[0];
+      if (/^[a-z][\w]{3,31}$/i.test(user)) return 'https://t.me/' + user + suffix;
+      if (/^\d{7,15}$/.test(phone(user))) return 'https://t.me/+' + phone(user);
+      break;
+    }
+    case 'max':
+    case 'vk': {
+      const domain = channel.id === 'max' ? 'max.ru' : 'vk.com';
+      const profile = handle.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+      const hosts = channel.id === 'max' ? ['max.ru'] : ['vk.com','vk.ru','vk.me'];
+      if (hosts.includes(profile.split('/')[0].toLowerCase()) && profile.includes('/') && !/[\s\\]/.test(profile)) return 'https://' + profile;
+      if (/^[\w.-]+$/.test(handle)) return 'https://' + domain + '/' + (channel.id === 'vk' && /^\d+$/.test(handle) ? 'id' : '') + handle;
+    }
+  }
+}
 
-  return link;
+function messageText(card) {
+  const type = card['Номер сертификата'] ? 'Сертификат' : card['Запрос'].startsWith('Активация') ? 'Активация сертификата' :
+    card['Запрос'] === 'Вопрос оператору' ? 'Вопрос' : 'Полёт';
+  const lines = requestLines(card).map(([key, value]) => key ? key + ': ' + value : value);
+  return ['Тип: ' + type, 'Клуб: ' + config.name, ...lines].join('\n');
+}
+
+async function openChannel(channel, card) {
+  const text = messageText(card);
+  const link = channelLink(channel, text);
+  const dialog = byId('delivery-dialog');
+  const status = byId('delivery-status');
+  const target = byId('delivery-link');
+  const area = byId('delivery-text');
+  area.value = text;
+  target.hidden = !link;
+  target.href = link || '';
+  target.referrerPolicy = 'no-referrer';
+  target.textContent = link ? 'Открыть ' + channel.name : '';
+  if (link && (channel.id === 'email' || link.includes('?text=') && ['telegram','whatsapp'].includes(channel.id))) {
+    status.textContent = 'Подтвердите отправку в приложении. Если оно не открылось, воспользуйтесь ссылкой ниже.';
+    dialog.showModal();
+    target.click();
+    return;
+  }
+  status.textContent = link ? 'Скопируйте заявку и вставьте её в чат диспетчера.' : 'Канал доставки не настроен. Скопируйте заявку и свяжитесь с клубом по телефону ' + config.phone;
+  dialog.showModal();
+  try {
+    await navigator.clipboard.writeText(text);
+    if (link) status.textContent = 'Заявка скопирована! Нажмите кнопку ниже, чтобы отправить её диспетчеру';
+  } catch {
+    area.focus();
+    area.select();
+  }
 }
 
 function addChannelAction(card, channel, fields, preparedText) {
   if (!fields) return;
-  const text = preparedText ?? 'Aviatours — заявка\n' + requestLines(fields).map(([key, value]) => key ? key + ': ' + value : value).join('\n');
+  const text = preparedText ?? messageText(fields);
   const link = channelLink(channel, text);
 
   const message = element('textarea', text);
@@ -283,6 +343,7 @@ function currentCard(aircraft) {
     'Борт': aircraft.name,
     'Длительность': duration.valueAsNumber + ' мин',
     'Пассажиры': String(passengerCount()),
+    'Взрослые': people.value,
     'Дети': childrenSummary(),
     'Допуск детей': hasChildren.checked ? aircraft.childPolicy : '',
     'Повод': flightOccasion.value === 'other' ? flightCustom.value.trim() : certificateOffer(flightOccasion.value)?.name ?? '',
@@ -322,7 +383,7 @@ function requestLines(fields) {
 }
 
 function renderPhone(draft) {
-  const channel = config.contacts.find((contact) => contact.id === channels.value);
+  const channel = destination() || simulation;
   byId('channel-name').textContent = channel.name;
   const arrived = !state.revising && !state.phoneReset && state.delivered?.channel === channel.id && state.delivered.tab === state.activeTab;
   const fields = state.phoneReset ? null : arrived ? liveCard(state.delivered) : draft;
@@ -428,7 +489,7 @@ function render() {
     !hasContact ? 'Укажите имя и контакт для связи.' :
     !consent.checked ? 'Отметьте согласие перед отправкой.' : '';
   const revisingHere = state.revising && state.delivered?.tab === state.activeTab;
-  const completed = Boolean(state.delivered && !revisingHere && !state.phoneReset && state.delivered.tab === state.activeTab);
+  const completed = Boolean(destination() === simulation && state.delivered && !revisingHere && !state.phoneReset && state.delivered.tab === state.activeTab);
   send.hidden = completed || (revisingHere && Boolean(state.delivered.number));
   send.textContent = revisingHere ? 'Отправить обновлённую заявку' : chat ? 'Отправить вопрос оператору' : 'Отправить заявку';
   byId('send-hint').hidden = completed;
@@ -446,6 +507,11 @@ function edit() {
 }
 
 function submitRequest(card, number) {
+  const channel = destination();
+  if (channel !== simulation) {
+    openChannel(channel, card);
+    return;
+  }
   const updated = Boolean(state.revising && state.delivered?.tab === state.activeTab &&
     Boolean(state.delivered.number) === Boolean(number));
   const gift = state.activeTab === 'certificate';
@@ -481,6 +547,8 @@ byId('edit-request').addEventListener('click', () => {
 });
 
 function updateClub() {
+  channels.value = config.delivery;
+  clubApp.generate(config);
   refreshCertificateFleet();
   for (const select of [flightRoute, certificateRoute]) {
     const previous = select.value;
@@ -542,6 +610,8 @@ function renderChatContacts() {
   }
 }
 
+clubApp.bind(config, updateClub);
+byId('cancel-login').onclick = () => byId('login-dialog').close();
 initSettings(config, updateClub);
 
 for (const channel of config.contacts) channels.add(new Option(channel.name, channel.id));
@@ -587,13 +657,19 @@ clientContact.addEventListener('input', (event) => {
 });
 bindCertificateForms();
 consent.addEventListener('change', edit);
-channels.addEventListener('change', render);
+channels.addEventListener('change', () => {
+  const select = byId('delivery');
+  select.value = channels.value;
+  select.dispatchEvent(new Event('input', { bubbles: true }));
+});
 send.addEventListener('click', deliver);
 
 autoplay.addEventListener('click', () => {
   const stage = byId('demo-stage');
   const controls = byId('widget-controls');
   autoplay.disabled = true;
+  const previousChannel = channels.value;
+  channels.value = 'simulation';
   controls.inert = true;
   channels.disabled = true;
   state.delivered = null;
@@ -652,6 +728,7 @@ autoplay.addEventListener('click', () => {
     controls.inert = false;
     byId('settings').inert = false;
     channels.disabled = false;
+    if (previousChannel !== 'simulation') { channels.value = previousChannel; render(); }
     autoplay.disabled = false;
   }, 5000);
 });

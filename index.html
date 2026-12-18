@@ -2,15 +2,16 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Интерактивный стенд встраиваемого помощника для аэроклубов и воздухоплавательных клубов.">
-  <title>Цифровой Авиа-Диспетчер — интерактивное демо</title>
+  <meta name="description" content="Выбор воздушного судна, расчёт стоимости полёта и подарочные сертификаты.">
+  <title>Цифровой Авиа-Диспетчер</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css">
   <script defer src="club-config.js"></script>
-  <script defer src="club-settings.js"></script><script defer src="certificates.js"></script><script defer src="dispatcher.js"></script>
+  <script defer src="app.js"></script>
 </head>
-<body>
+<body inert>
   <header class="wrap top">
     <a class="brand" href="./"><span aria-hidden="true">↗</span> AVIATOURS</a>
     <span class="subtle">Демо для владельцев клубов</span>
@@ -136,19 +137,20 @@
           <div id="order-summary" class="panel-foot order-summary">
             <div><p class="subtle">Итоговая стоимость полёта</p><strong id="total">—</strong></div>
 
-            <button id="send" class="primary" disabled>Отправить демо-заявку <span aria-hidden="true">↗</span></button>
+            <button id="send" class="primary" disabled>Отправить заявку <span aria-hidden="true">↗</span></button>
             <p class="subtle final-note"></p>
             <p id="request-status" role="status"></p>
             <button type="button" id="edit-request" class="secondary" hidden>✎ Редактировать заявку</button>
             <p id="send-hint" class="subtle"></p>
           </div>
         </div>
+        <button id="login" class="subtle" type="button">Вход для клуба 🔒</button>
       </section>
       <aside class="owner" aria-labelledby="owner-title">
         <h2 id="owner-title">Экран телефона владельца клуба</h2>
-        <label class="channel-label">Канал доставки<select id="channels"></select></label>
+        <label class="channel-label">Канал доставки<select id="channels"><option value="simulation">Симуляция</option></select></label>
         <a id="call" class="call"></a><p id="insurance" class="subtle insurance"></p><div class="phone">
-          <div class="phone-head"><span class="signal" aria-hidden="true"></span><strong id="channel-name"></strong><small>Симуляция</small></div>
+          <div class="phone-head"><span class="signal" aria-hidden="true"></span><strong id="channel-name"></strong><small>Предпросмотр</small></div>
           <div id="inbox" class="inbox" aria-live="polite"></div>
         </div>
       </aside>
@@ -159,8 +161,9 @@
         <p class="pricing-note">В демоверсии загружены примерные тарифы. Вы полностью управляете ценообразованием: задавайте свои ставки и скидки под экономику вашего клуба.</p>
         <p class="subtle">Между 15, 30 и 60 минутами цена меняется линейно. До 15 и свыше 60 минут действует поминутная ставка ближайшего тарифа. Скидка по поводу применяется к цене после скидки за длительность.</p>
         <div id="club-fields" class="fields"></div>
+        <label>Канал доставки заявок<select id="delivery"></select></label>
         <div id="contact-fields" class="fields"></div>
-        <p class="subtle">Для MAX, WhatsApp, ВКонтакте и Telegram можно указать телефон, ник (@username), ID или прямую ссылку. Для Email введите адрес почты. Отправка подтверждается в приложении выбранного канала.</p>
+        <p class="subtle">Telegram — @username, t.me или телефон. WhatsApp — телефон. ВКонтакте и MAX — ссылка на профиль. Email — адрес почты. PIN не входит в ссылку. Вход через ?admin=1 доступен без PIN.</p>
         <div id="fleet-settings"></div><button id="add-aircraft" type="button" class="secondary">Добавить борт</button>
         <fieldset class="aircraft-settings"><legend>Маршруты полётов</legend>
           <p class="subtle">Укажите цены до скидок.</p><div id="route-settings"></div>
@@ -182,8 +185,28 @@
         <p class="subtle">«Отменить правки» сбрасывает текущие изменения. «Вернуть как было до сохранения» восстанавливает предыдущие сохранённые настройки</p>
         <p id="settings-status" class="subtle" role="status"></p>
       </form>
+      <section id="connect">
+        <h2>Подключение виджета (ссылка и коды для сайта)</h2>
+        <p id="connect-status" class="policy subtle"></p>
+        <label>Прямая ссылка для Telegram, ВК, WhatsApp и Авито<textarea readonly id="direct-code"></textarea></label>
+        <button class="secondary" data-copy="direct-code">Скопировать ссылку</button>
+        <label>Плавающая кнопка в углу сайта<textarea readonly id="button-code"></textarea></label>
+        <button class="secondary" data-copy="button-code">Скопировать код кнопки</button>
+        <label>Встраивание блоком внутрь страницы<textarea readonly id="frame-code"></textarea></label>
+        <button class="secondary" data-copy="frame-code">Скопировать HTML-код</button>
+      </section>
     </details>
-    <p class="footnote">Демо-телефон показывает симуляцию. Для реального обращения настройте контакт и откройте подготовленную заявку в выбранном канале.</p>
+    <dialog id="login-dialog" class="glass">
+      <form id="pin-form"><label>PIN-код клуба<input id="pin-entry" type="password" inputmode="numeric" required autofocus maxlength="12"></label>
+      <p id="pin-error" role="alert"></p><button class="primary">Войти</button>
+      <button type="button" class="secondary" id="cancel-login">Отмена</button></form>
+    </dialog>
+    <dialog id="delivery-dialog" class="glass">
+      <p role="status" id="delivery-status"></p><textarea id="delivery-text" readonly rows="7" aria-label="Текст заявки"></textarea>
+      <a class="secondary" target="_blank" rel="noopener noreferrer" id="delivery-link"></a>
+      <form method="dialog"><button class="secondary">Закрыть</button></form>
+    </dialog>
+    <p class="footnote">Симуляция показывает заявку на экране владельца. В остальных каналах клиент подтверждает отправку в приложении.</p>
     <form id="aircraft-editor" hidden></form>
     <dialog id="agreement" class="glass" aria-labelledby="agreement-title">
       <h2 id="agreement-title">Согласие на обработку персональных данных</h2>

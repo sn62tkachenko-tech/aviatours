@@ -98,12 +98,12 @@ function renderActivationActions(card, order) {
     const contact = order.card['Телефон, ник или Email'];
     const email = /^[^\s@]+@[^\s@]+$/.test(contact);
     const channel = config.contacts.find((item) => email ? item.id === 'email' : item.name === order.card['Канал подтверждения']);
-    const message = 'Здравствуйте, ' + order.card['Имя владельца сертификата'] + '! Сертификат № ' + order.number +
+    const message = 'Здравствуйте' + (order.card['Имя владельца сертификата'] ? ', ' + order.card['Имя владельца сертификата'] : '') + '! Сертификат № ' + order.number +
       ' принят. Дата полёта: ' + order.confirmedDate + '. До встречи!';
     addChannelAction(card, { ...channel, recipient: contact }, order.card, message);
     return;
   }
-  const deliveryChannel = config.contacts.find((channel) => channel.id === order.channel);
+  const deliveryChannel = config.contacts.find((channel) => channel.id === order.channel) || simulation;
   addChannelAction(card, deliveryChannel, order.card);
   const form = element('form', '', 'activation-form');
   const label = element('label', 'Дата полёта');

@@ -164,3 +164,15 @@ input, select { width: 100%; min-width: 0; min-height: 44px; color: var(--text);
   .aircraft-settings > button + button { margin: 6px 0 0; }
   #client-details { margin-inline: 12px; }
 }
+
+body:not(.admin) :is(.top,.intro,.owner,.settings,.footnote,.online), .admin #login { display: none; }
+body:not(.admin) main.wrap { width: min(100%, 960px); padding: 0; }
+body:not(.admin) .desk { grid-template-columns: minmax(0,1fr); }
+#login { display: block; margin: 0 auto 10px; padding: 10px; background: none; border: 0; }
+#connect { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+#connect label { margin: 18px 0 8px; }
+#connect textarea, #delivery-text { width: 100%; padding: 10px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; resize: vertical; }
+dialog.glass { width: min(440px, 94vw); color: var(--text); background: #142139; padding: 22px; }
+dialog::backdrop { background: #030916bb; }
+#delivery-dialog .secondary { display: inline-block; margin-top: 10px; }
+#pin-error { color: #ffbc92; }

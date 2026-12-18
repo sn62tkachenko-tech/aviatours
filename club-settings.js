@@ -1,6 +1,9 @@
 const storageKey = 'aviatours.club.v1';
 try {
-  const saved = localStorage.getItem(storageKey);
+  const local = localStorage.getItem(storageKey);
+  // A shared URL supplies public settings only. Keep the PIN local to this browser.
+  if (clubApp.shared && local) window.clubConfig.pin = JSON.parse(local).pin ?? window.clubConfig.pin;
+  const saved = clubApp.shared ? null : local;
   if (saved) {
     const defaults = window.clubConfig;
     const previous = JSON.parse(saved);
@@ -83,11 +86,16 @@ function initSettings(current, onUpdate) {
   const fleetFields = document.getElementById('fleet-settings');
   const status = document.getElementById('settings-status');
   const fields = {
-    name: settingsField(clubFields, 'Название клуба', config.name, { required: true }),
+    pin: settingsField(clubFields, 'PIN-код клуба (4–12 цифр)', config.pin, { type: 'password', inputMode: 'numeric', pattern: '[0-9]{4,12}', required: true, autoComplete: 'new-password' }),
+    name: settingsField(clubFields, 'Название аэроклуба', config.name, { required: true }),
     city: settingsField(clubFields, 'Город', config.city),
     insurance: settingsField(clubFields, 'Условия и сумма страховки', config.insurance, { multiline: true }),
     souvenir: settingsField(clubFields, 'Посвящение / сувенир после полёта', config.souvenir, { multiline: true })
   };
+  fields.delivery = document.getElementById('delivery');
+  fields.delivery.add(new Option('Симуляция', 'simulation'));
+  for (const c of config.contacts) fields.delivery.add(new Option(c.name, c.id));
+  fields.delivery.value = config.delivery;
   const contactInputs = new Map();
   for (const id of ['max', 'phone', 'vk', 'telegram', 'whatsapp', 'email']) {
     if (id === 'phone') {
@@ -96,7 +104,7 @@ function initSettings(current, onUpdate) {
     }
     const channel = config.contacts.find((item) => item.id === id);
     if (!channel) continue;
-    const optional = ['telegram', 'whatsapp'].includes(id) ? ' (по желанию)' : '';
+    const optional = '';
     contactInputs.set(id, settingsField(contactFields, channel.name + optional, channel.recipient, { type: id === 'email' ? 'email' : 'text' }));
   }
   const offerRows = new Map();
