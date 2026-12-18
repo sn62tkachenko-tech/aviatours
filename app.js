@@ -5,7 +5,7 @@ const clubApp = (() => {
   const sessionKey = 'aviatours.access.' + (params.get('cfg') || 'local');
   let admin = params.get('admin') === '1';
   try { admin ||= sessionStorage.getItem(sessionKey) === 'yes'; } catch {}
-  const base = new URL(location.href);
+  const base = new URL(location.protocol === 'file:' ? window.widgetPublicUrl : location.href);
   base.search = base.hash = '';
   let revision = 0;
 
@@ -88,8 +88,7 @@ const clubApp = (() => {
       get('frame-code').value = '<iframe src="' + link + '" width="100%" height="780" frameborder="0" style="border:none; border-radius:16px; max-width:960px;" title="Цифровой Авиа-Диспетчер"></iframe>';
       for (const btn of buttons) btn.disabled = false;
       const real = settings.contacts.find(c => c.id === settings.delivery);
-      get('connect-status').textContent = location.protocol === 'file:' ? 'Для внешней ссылки откройте опубликованную страницу по HTTPS.' :
-        !real?.recipient ? 'Выберите канал и укажите контакт клуба для приёма заявок.' : 'Ссылка содержит текущие настройки. После изменений замените ссылку или код на сайте.';
+      get('connect-status').textContent = !real?.recipient ? 'Выберите канал и укажите контакт клуба для приёма заявок.' : 'Ссылка содержит текущие настройки. После изменений замените ссылку или код на сайте.';
     } catch {
       if (ticket === revision) get('connect-status').textContent = 'Проверьте цены маршрутов и поддержку сжатия в браузере.';
     }
