@@ -76,7 +76,7 @@ function initSettings(current, onUpdate) {
       if (!previous?.fleet || !previous.routes) throw Error();
       localStorage.setItem(storageKey, JSON.stringify(previous));
       localStorage.removeItem(backupKey);
-      Object.assign(current, previous);
+      Object.assign(current, { legal: {} }, previous);
     } catch { status.textContent = 'Не удалось восстановить настройки.'; return; }
     resetPanel('Предыдущие настройки восстановлены.');
     onUpdate();
@@ -96,6 +96,16 @@ function initSettings(current, onUpdate) {
   fields.delivery.add(new Option('Симуляция (демо-показ на экране)', 'simulation'));
   for (const c of config.contacts) fields.delivery.add(new Option(c.name, c.id));
   fields.delivery.value = config.delivery;
+  const legalInputs = new Map();
+  for (const [key, caption, options] of [
+    ['organization', 'Название организации / ИП', {}],
+    ['inn', 'ИНН', { inputMode: 'numeric' }],
+    ['registration', 'ОГРН / ОГРНИП', { inputMode: 'numeric' }],
+    ['address', 'Юридический / фактический адрес', { multiline: true }],
+    ['email', 'Email для обращений по персональным данным', { type: 'email' }]
+  ]) {
+    legalInputs.set(key, settingsField(document.getElementById('legal-fields'), caption, config.legal?.[key] ?? '', options));
+  }
   const contactInputs = new Map();
   for (const id of ['max', 'phone', 'vk', 'telegram', 'whatsapp', 'email']) {
     if (id === 'phone') {
@@ -190,6 +200,8 @@ function initSettings(current, onUpdate) {
   });
 
   function preview() {
+    config.legal = Object.fromEntries(Array.from(legalInputs, ([key, input]) => [key, input.value.trim()])
+      .filter(([, value]) => value));
     Object.assign(config, Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value.trim()])));
     config.contacts.forEach((channel) => { channel.recipient = contactInputs.get(channel.id)?.value.trim() ?? channel.recipient; });
     config.routes = Array.from(routeRows.values(), row => row.read()).filter(route => route.name).concat(individual);

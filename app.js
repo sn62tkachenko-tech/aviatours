@@ -25,6 +25,7 @@ const clubApp = (() => {
 
   async function encode(settings) {
     const { pin, answers, ...data } = settings;
+    if (!Object.keys(data.legal || {}).length) delete data.legal;
     const bytes = new TextEncoder().encode(JSON.stringify(data));
     if (bytes.length > 256000) throw Error();
     const zipped = await transform(bytes, new CompressionStream('deflate'));
@@ -43,6 +44,9 @@ const clubApp = (() => {
       if (!['pin','answers'].includes(key) && Object.hasOwn(data, key)) result[key] = data[key];
     }
     const validString = value => typeof value === 'string';
+    result.legal = Object.fromEntries(['organization','inn','registration','address','email']
+      .filter(key => validString(data.legal?.[key]) && data.legal[key].trim())
+      .map(key => [key, data.legal[key].trim()]));
     const named = item => validString(item.id) && validString(item.name);
     const validPrice = n => Number.isFinite(n) && n >= 0;
     const percent = n => validPrice(n) && n <= 100;

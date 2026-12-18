@@ -179,3 +179,23 @@ dialog::backdrop { background: #030916bb; }
 
 #demo-confirmation { background: #064e3b; border: 1px solid #34d399; color: #d1fae5; }
 #demo-confirmation p { margin-block: 12px 18px; }
+
+.legal-settings { padding: 12px; }
+.legal-settings summary { cursor: pointer; }
+#legal-fields textarea { width: 100%; padding: 10px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
+#agreement[open] { display: flex; flex-direction: column; max-height: 90vh; max-height: 90dvh; gap: 14px; overflow: hidden; }
+.document-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.document-head h2 { margin: 0; }
+.document-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.document-tabs button { color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: left; }
+.document-tabs [aria-selected="true"] { color: var(--sky); background: #38bdf814; border-color: #38bdf866; }
+.document-body { overflow: auto; overscroll-behavior: contain; font-size: .93rem; line-height: 1.55; overflow-wrap: anywhere; }
+.document-body h3 { margin: 16px 0 6px; font-size: 1rem; }
+.document-body p { margin: 0 0 10px; }
+#legal-identity { white-space: pre-line; }
+#activation-hint:empty { display: none; }
+@media (max-width: 520px) {
+  #agreement { width: calc(100% - 20px); padding: 14px; gap: 10px; }
+  .document-tabs button { font-size: .82rem; padding: 8px; }
+  #legal-fields { grid-template-columns: minmax(0, 1fr); }
+}

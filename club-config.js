@@ -1,6 +1,7 @@
 window.widgetPublicUrl = 'https://sn62tkachenko-tech.github.io/aviatours/';
 window.clubConfig = {
   name: 'Аэроклуб AVIATOURS',
+  legal: {},
   pin: '2026',
   delivery: 'simulation',
   city: '',

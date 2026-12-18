@@ -1,6 +1,6 @@
 const config = window.clubConfig;
 const byId = (id) => document.getElementById(id);
-const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+const tabs = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
 const people = byId('people');
 const duration = byId('duration');
 const hasChildren = byId('has-children');
@@ -501,7 +501,7 @@ function render() {
   send.disabled = !ready || !hasContact || !consent.checked;
   byId('send-hint').textContent = missingReason ? 'Укажите ваш повод.' : chat && !ready ? 'Напишите вопрос оператору.' : !ready ? (isGift ? 'Выберите борт, длительность и укажите имя получателя.' : 'Выберите подходящий борт.') :
     !hasContact ? 'Укажите имя и контакт для связи.' :
-    !consent.checked ? 'Отметьте согласие перед отправкой.' : '';
+    !consent.checked ? 'Для отправки отметьте согласие на обработку персональных данных в блоке контактов.' : '';
   const revisingHere = state.revising && state.delivered?.tab === state.activeTab;
   const completed = Boolean(destination() === simulation && state.delivered && !revisingHere && !state.phoneReset && state.delivered.tab === state.activeTab);
   send.hidden = completed || (revisingHere && Boolean(state.delivered.number));
@@ -509,6 +509,9 @@ function render() {
   byId('send-hint').hidden = completed;
   byId('request-status').textContent = completed ? 'Заявка сформирована и передана диспетчеру' : '';
   byId('edit-request').hidden = !completed;
+  byId('activation-hint').textContent = !activation.holderConsent.checked
+    ? 'Для активации отметьте согласие на обработку персональных данных в форме активации.'
+    : !activationReady() ? 'Укажите номер сертификата и контакт для подтверждения.' : '';
   activationForm.querySelector('button[type=submit]').disabled = !activationReady() || (completed && Boolean(state.delivered.number)) || (revisingHere && !state.delivered.number);
   activationForm.querySelector('button[type=submit]').textContent = revisingHere && state.delivered.number ? 'Отправить обновлённую заявку' : 'Активировать сертификат';
   const draft = chat ? questionCard() : isGift ? (previewActivation ? activationCard(activationNumber()) : gift) : selected ? currentCard(selected) : clientFields();
@@ -521,11 +524,19 @@ function edit() {
 }
 
 function submitRequest(card, number) {
+  if (!(number ? activation.holderConsent : consent).checked) {
+    render();
+    return;
+  }
   const channel = destination();
   if (channel !== simulation) {
     openChannel(channel, card);
     return;
   }
+  showSimulation(card, number);
+}
+
+function showSimulation(card, number) {
   const updated = Boolean(state.revising && state.delivered?.tab === state.activeTab &&
     Boolean(state.delivered.number) === Boolean(number));
   const gift = state.activeTab === 'certificate';
@@ -561,6 +572,7 @@ byId('edit-request').addEventListener('click', () => {
 });
 
 function updateClub() {
+  updateDocuments();
   channels.value = config.delivery;
   clubApp.generate(config);
   refreshCertificateFleet();
@@ -640,9 +652,46 @@ for (const { question, answer, detail } of config.answers) {
   }
   byId('faq-list').append(item);
 }
+const agreement = byId('agreement');
+const documentTabs = [...agreement.querySelectorAll('[role="tab"]')];
+
+function selectDocument(active) {
+  for (const tab of documentTabs) {
+    const selected = tab === active;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    byId(tab.getAttribute('aria-controls')).hidden = !selected;
+  }
+  agreement.querySelector('.document-body').scrollTop = 0;
+  active.focus();
+}
+
+for (const tab of documentTabs) {
+  tab.addEventListener('click', () => selectDocument(tab));
+  tab.addEventListener('keydown', event => {
+    const next = { Home: 0, End: 1, ArrowLeft: 1 - documentTabs.indexOf(tab), ArrowRight: 1 - documentTabs.indexOf(tab) }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    selectDocument(documentTabs[next]);
+  });
+}
+
+function updateDocuments() {
+  const legal = config.legal ?? {};
+  byId('legal-identity').textContent = [
+    config.name,
+    legal.organization || '[Наименование аэроклуба / ИП]',
+    'ИНН ' + (legal.inn || '[ИНН]') + ' · ОГРН / ОГРНИП ' + (legal.registration || '[ОГРН / ОГРНИП]'),
+    legal.address || '[Юридический / фактический адрес]',
+    'Для обращений по персональным данным — ' + (legal.email || '[Email клуба]')
+  ].join('\n');
+  byId('rules-phone').textContent = 'Телефон диспетчера — ' + config.phone;
+}
+
 for (const opener of document.querySelectorAll('[data-open-agreement]')) opener.addEventListener('click', () => {
-  byId('agreement-consent').textContent = 'Я даю согласие на обработку имени, контакта и сведений заявки оператором ' + config.name + '. Цель обработки — рассмотреть заявку, связаться со мной и согласовать полёт или активацию сертификата. Согласие действует до достижения этой цели или его отзыва. Для отзыва обратитесь к диспетчеру по номеру ' + config.phone + '.';
-  byId('agreement').showModal();
+  updateDocuments();
+  agreement.showModal();
+  selectDocument(documentTabs[0]);
 });
 for (const control of [...document.querySelectorAll('[name=child-mode]'), childrenCount, childrenExact]) control.addEventListener('input', renderChildren);
 for (const button of document.querySelectorAll('[data-minutes]')) {
@@ -726,9 +775,8 @@ autoplay.addEventListener('click', () => {
     certificateGreeting.value = 'Желаю вам ярких впечатлений и прекрасного полёта!';
     setTab(byId('tab-certificate'));
     recipient.value = 'Анна';
-    if (!clientName.value.trim()) clientName.value = 'Алексей';
-    if (!clientContact.value.trim()) clientContact.value = formatClientContact('9000000000');
-    consent.checked = true;
+
+
     occasion.value = config.occasionDiscounts.offers[0]?.id ?? '';
     certificateRoute.value = flightRoute.value;
     if (occasion.value) applyCertificateOccasion();
@@ -737,7 +785,9 @@ autoplay.addEventListener('click', () => {
   }, 3200);
 
   setTimeout(() => {
-    deliver();
+    // The automatic tour only displays a local example.
+    const demo = certificateCard();
+    if (demo['Борт']) showSimulation({ ...demo, 'Имя клиента': 'Алексей', 'Контакт': 'Демо' });
     stage.textContent = state.delivered ? '5/5 · Карточка доставлена на демо-телефон' : '5/5 · Доставка недоступна без подходящего борта';
     controls.inert = false;
     byId('settings').inert = false;
